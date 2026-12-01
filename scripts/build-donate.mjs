@@ -19,3 +19,7 @@ for (const { lang, file, title, layout } of PAGES) {
   console.log(`[OK] ${file}`);
 }
 console.log(`[OK] website/public/donate-img (${syncDonateImages(join(root, 'website', 'public')).length} pictures)`);
+// The same donation block on GitHub: the Sponsor button, DONATE.<lang>.md and the README widget (README.md is Russian).
+const { writeGithubDonate, readmesOf } = await import(pathToFileURL(join(dirname(DONATE_MODULE), 'github.mjs')).href);
+const github = writeGithubDonate(root, { donatePage: 'https://bulka.app/learn/donate', readmes: readmesOf(root, 'ru'), imgBase: 'website/public/donate-img/' });
+console.log(`[OK] .github/FUNDING.yml, DONATE (${github.langs.join(', ')}), README donation widget`);
