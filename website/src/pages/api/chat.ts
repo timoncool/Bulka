@@ -3139,6 +3139,7 @@ export const POST: APIRoute = async ({ request }) => {
   try {
     const body = await request.json();
     let { messages, apiKey, provider, model, currentCode, selectedCode, modelParams, strictTools, localBaseUrl } = body;
+    if (provider === 'local') return new Response('Desktop only', { status: 403 });
     const lang: Lang = body.lang ?? 'ru';
     if (lang !== 'ru' && lang !== 'en') {
       return new Response(JSON.stringify({ error: `unknown lang: ${lang}` }), {

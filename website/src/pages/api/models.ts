@@ -173,6 +173,7 @@ async function fetchLocalModels(baseUrl: string, apiKey?: string): Promise<Model
 export const POST: APIRoute = async ({ request }) => {
   try {
     const { provider, apiKey, localBaseUrl } = await request.json();
+    if (provider === 'local') return new Response('Desktop only', { status: 403 });
 
     // free doesn't need server-side model fetching - uses client-side only
     if (provider === 'free') {

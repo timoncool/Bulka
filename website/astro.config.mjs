@@ -11,7 +11,7 @@ import node from '@astrojs/node';
 import { execSync } from 'child_process';
 
 // DESKTOP=1 собирает автономный Node-сервер (для Electron-десктопа), иначе — Vercel.
-const isDesktop = !!process.env.DESKTOP;
+const isDesktop = !!process.env.DESKTOP || process.env.BULKA_WEB_NODE === '1';
 
 import tailwind from '@astrojs/tailwind';
 import AstroPWA from '@vite-pwa/astro';
@@ -119,9 +119,14 @@ export default defineConfig({
       injectRegister: 'auto',
       workbox: {
         maximumFileSizeToCacheInBytes: 4194304, // 4MB
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,json,wav,mp3,ogg,ttf,woff2,TTF,otf}'],
+        globPatterns: ['favicon.ico', 'icons/*.{png,svg}', '_astro/*.{css,js}'],
         globIgnores: ['img/**', '_astro/csound*.js'],
         runtimeCaching: [
+          {
+            urlPattern: ({url, sameOrigin}) => sameOrigin && /^\/(samples|fonts)\//.test(url.pathname),
+            handler: 'CacheFirst',
+            options: { cacheName: 'bulka-media-v1', expiration: { maxEntries: 300, maxAgeSeconds: 604800 }, cacheableResponse: {statuses: [200]} },
+          },
           {
             urlPattern: ({ url }) =>
               [
