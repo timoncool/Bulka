@@ -10,7 +10,7 @@ const DISMISSED_KEY = 'bulka-hub-news-dismissed';
 /** The hub that served the notices script: its media and events live there. */
 function hubOrigin() {
   const script = document.querySelector('script[data-app="bulka"][src*="/embed/notices.js"]');
-  return script ? new URL(script.src).origin : null;
+  return script ? script.dataset.hub || new URL(script.src).origin : null;
 }
 
 function readDismissed() {

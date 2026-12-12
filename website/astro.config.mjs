@@ -17,8 +17,8 @@ import tailwind from '@astrojs/tailwind';
 import AstroPWA from '@vite-pwa/astro';
 
 // Get git commit hash
-let GIT_COMMIT = 'dev';
-try {
+let GIT_COMMIT = process.env.NF_GIT_SHA?.slice(0, 8) || 'dev';
+if (GIT_COMMIT === 'dev') try {
   GIT_COMMIT = execSync('git rev-parse --short HEAD').toString().trim();
 } catch (e) {
   console.warn('Could not get git commit hash');

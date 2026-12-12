@@ -27,7 +27,7 @@ const notice = { app: 'bulka', lang, version: build.version, ...(hubTest ? { tes
 <meta name="generator" content={Astro.generator} />
 <link rel="alternate" type="application/rss+xml" title={`RSS Feed for Bulka`} href={pathInLang('/rss.xml', lang)} />
 <meta name="bulka-build" content={JSON.stringify(build)} />
-<script is:inline define:vars={{ hubs: hubUrl ? [hubUrl] : [DIRECT_URL, PROXY_URL], notice }}>
+<script is:inline define:vars={{ hubs: hubUrl ? [hubUrl] : [DIRECT_URL, PROXY_URL], notice, desktop }}>
   // The hub's notices script: workers.dev does not resolve from Russia, so the proxy is tried when it fails to load;
   // the other address goes to data-proxy for the script's own requests. Impressions are counted only once the person
   // agreed to statistics (src/hub/studioHub.mjs keeps the choice).
@@ -43,7 +43,9 @@ const notice = { app: 'bulka', lang, version: build.version, ...(hubTest ? { tes
     };
     const load = (i) => {
       const script = document.createElement('script');
-      script.src = `${hubs[i]}/embed/notices.js`;
+      // The web bundle uses native anchors, while the desktop app retains its own launcher.
+      script.src = desktop ? `${hubs[i]}/embed/notices.js` : '/embed/notices.js?v=web-links-1';
+      if (!desktop) script.dataset.hub = hubs[i];
       Object.assign(script.dataset, notice, { events: eventsOn() ? 'on' : 'off' });
       if (hubs.length > 1) script.dataset.proxy = hubs[1 - i];
       script.onerror = () => {
