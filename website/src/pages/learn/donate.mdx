@@ -3,6 +3,8 @@ title: Поддержать разработку
 layout: ../../layouts/MainLayout.astro
 ---
 
+import { Payment, Wallet } from '../../components/Donation.jsx';
+
 # Поддержать разработку
 
 Я делаю бесплатные приложения, которые работают на вашем компьютере: музыка, озвучка, голос и не только. Весь исходный код открыт и лежит на GitHub.
@@ -19,9 +21,7 @@ lava.top — международная площадка для оплаты а�
 
 *Visa · Mastercard · Apple Pay · PayPal · JCB · Diners Club · Discover · PIX · SEPA · iDEAL / Wero · Bancontact · MB WAY · «Мир» · СБП*
 
-Задонатить в: [долларах](https://app.lava.top/products/b2b5622d-76aa-4f3f-a551-863974877dc5/46fa7e6f-7a34-4c7c-b171-fab47d03eae0?currency=USD) · [евро](https://app.lava.top/products/b2b5622d-76aa-4f3f-a551-863974877dc5/46fa7e6f-7a34-4c7c-b171-fab47d03eae0?currency=EUR) · [рублях](https://app.lava.top/products/b2b5622d-76aa-4f3f-a551-863974877dc5/46fa7e6f-7a34-4c7c-b171-fab47d03eae0?currency=RUB)
-
-**[Задонатить](https://app.lava.top/products/b2b5622d-76aa-4f3f-a551-863974877dc5/46fa7e6f-7a34-4c7c-b171-fab47d03eae0?currency=USD)**
+<Payment lang="ru" method="lava" />
 
 <details>
 <summary>Инструкция</summary>
@@ -47,9 +47,7 @@ lava.top — международная площадка для оплаты а�
 
 *Visa · Mastercard · PayPal · JCB · Diners Club · Discover*
 
-Уровни: [Friend $5](https://app.lava.top/products/12122ead-c4a2-4372-a156-4c8197499507/9f269d58-7ddd-4e81-9b51-2a9548c39935?currency=USD) · [Supporter $10](https://app.lava.top/products/12122ead-c4a2-4372-a156-4c8197499507/2e916256-9b9d-4897-a813-af9f721dd046?currency=USD) · [Champion $25](https://app.lava.top/products/12122ead-c4a2-4372-a156-4c8197499507/b117c160-e157-4c6a-94b3-20654acab880?currency=USD) · [Patron $50](https://app.lava.top/products/12122ead-c4a2-4372-a156-4c8197499507/bca5ac55-c14c-4c01-8c20-e321d910f8fd?currency=USD)
-
-**[Подписаться](https://app.lava.top/timoncool?tabId=subscriptions)**
+<Payment lang="ru" method="lavasub" />
 
 <details>
 <summary>Инструкция</summary>
@@ -71,7 +69,7 @@ DaLink (от DonationAlerts) — сервис донатов, которым п�
 
 *Visa / Mastercard из любой страны (USD, EUR) · карты РФ («Мир») · СБП · SberPay*
 
-**[Задонатить](https://dalink.to/nerual_dreming)**
+<Payment lang="ru" method="dalink" />
 
 <details>
 <summary>Инструкция</summary>
@@ -94,7 +92,7 @@ Boosty — площадка для поддержки авторов, как Pat
 
 *Visa / Mastercard из любой страны (USD, EUR) · карты РФ («Мир») · СБП · SberPay*
 
-**[Подписаться](https://boosty.to/neuro_art)**
+<Payment lang="ru" method="boosty" />
 
 <details>
 <summary>Инструкция</summary>
@@ -133,9 +131,9 @@ Boosty — площадка для поддержки авторов, как Pat
 
 Прямо на кошелёк, без комиссии посредника. Отсканируйте код или скопируйте адрес:
 
-- **USDT · TRON (TRC20):** `TQST9Lp2TjK6FiVkn4fwfGUee7NmkxEE7C`
-- **BTC · Bitcoin:** `1E7dHL22RpyhJGVpcvKdbyZgksSYkYeEBC`
-- **ETH · Ethereum (ERC20):** `0xb5db65adf478983186d4897ba92fe2c25c594a0c`
+<Wallet client:visible lang="ru" name="USDT · TRON (TRC20)" address="TQST9Lp2TjK6FiVkn4fwfGUee7NmkxEE7C" />
+<Wallet client:visible lang="ru" name="BTC · Bitcoin" address="1E7dHL22RpyhJGVpcvKdbyZgksSYkYeEBC" />
+<Wallet client:visible lang="ru" name="ETH · Ethereum (ERC20)" address="0xb5db65adf478983186d4897ba92fe2c25c594a0c" />
 
 ## Кто это делает
 

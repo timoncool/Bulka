@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import cx from '@src/cx.mjs';
+import { Payment, Wallet } from '../../../components/Donation.jsx';
 import { currentLang, t } from '../../../i18n/index.mjs';
 
 // Вкладка «Поддержать» — варианты доната автора (как в остальных его приложениях).
@@ -9,41 +8,8 @@ const CRYPTO = [
   { name: 'USDT — Tether (TRC20)', addr: 'TQST9Lp2TjK6FiVkn4fwfGUee7NmkxEE7C' },
 ];
 
-function CopyRow({ label, value }) {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      /* ignore */
-    }
-  };
-  return (
-    <div className="grid gap-1">
-      <span className="text-xs opacity-70">{label}</span>
-      <div className="flex gap-2 items-center">
-        <code className="text-xs bg-background px-2 py-1 rounded border border-foreground/20 flex-1 overflow-x-auto whitespace-nowrap">
-          {value}
-        </code>
-        <button
-          onClick={copy}
-          title={t('common.copy')}
-          aria-label={t('common.copy')}
-          className="px-2 py-1 text-sm rounded border border-foreground/30 hover:bg-lineBackground shrink-0"
-        >
-          {copied ? '✓' : '📋'}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-const linkBtn =
-  'block text-center px-4 py-2 rounded-md border border-foreground/30 hover:bg-lineBackground font-medium';
-
 export function SupportTab() {
+  const lang = currentLang() === 'en' ? 'en' : 'ru';
   return (
     <div className="text-foreground p-4 space-y-4 w-full max-w-2xl">
       <h3 className="text-base font-medium">{t('support.title')}</h3>
@@ -77,21 +43,20 @@ export function SupportTab() {
         </p>
       )}
 
-      <div className="grid gap-2 sm:grid-cols-2">
-        <a href="https://dalink.to/nerual_dreming" target="_blank" rel="noopener" className={linkBtn}>
-          {t('support.card')}
-          <span className="block text-xs opacity-60">dalink.to/nerual_dreming</span>
-        </a>
-        <a href="https://boosty.to/neuro_art" target="_blank" rel="noopener" className={linkBtn}>
-          {t('support.boosty')}
-          <span className="block text-xs opacity-60">boosty.to/neuro_art</span>
-        </a>
-      </div>
+      <h4>{lang === 'en' ? 'One-time donation' : 'Разовый донат'}</h4>
+      <Payment method="lava" lang={lang} />
+      <Payment method="dalink" lang={lang} />
+      <h4>{lang === 'en' ? 'Monthly support' : 'Ежемесячная поддержка'}</h4>
+      <Payment method="lavasub" lang={lang} />
+      <Payment method="boosty" lang={lang} />
+      <a className="underline" href={lang === 'en' ? '/en/learn/donate/' : '/learn/donate/'} target="_blank" rel="noopener noreferrer">
+        {lang === 'en' ? 'Payment methods and instructions ↗' : 'Способы оплаты и инструкции ↗'}
+      </a>
 
       <div className="grid gap-2 p-3 rounded-md border border-foreground/20">
         <span className="text-sm font-medium">{t('support.crypto')}</span>
         {CRYPTO.map((c) => (
-          <CopyRow key={c.addr} label={c.name} value={c.addr} />
+          <Wallet key={c.addr} lang={lang} name={c.name} address={c.addr} />
         ))}
       </div>
 

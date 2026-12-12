@@ -1,0 +1,110 @@
+{
+  "ru": {
+    "lava": {
+      "label": "Задонатить",
+      "url": "https://app.lava.top/products/b2b5622d-76aa-4f3f-a551-863974877dc5/46fa7e6f-7a34-4c7c-b171-fab47d03eae0?currency=USD",
+      "choices": [
+        {
+          "label": "долларах",
+          "url": "https://app.lava.top/products/b2b5622d-76aa-4f3f-a551-863974877dc5/46fa7e6f-7a34-4c7c-b171-fab47d03eae0?currency=USD"
+        },
+        {
+          "label": "евро",
+          "url": "https://app.lava.top/products/b2b5622d-76aa-4f3f-a551-863974877dc5/46fa7e6f-7a34-4c7c-b171-fab47d03eae0?currency=EUR"
+        },
+        {
+          "label": "рублях",
+          "url": "https://app.lava.top/products/b2b5622d-76aa-4f3f-a551-863974877dc5/46fa7e6f-7a34-4c7c-b171-fab47d03eae0?currency=RUB"
+        }
+      ],
+      "prompt": "Задонатить в:"
+    },
+    "lavasub": {
+      "label": "Подписаться",
+      "url": "https://app.lava.top/timoncool?tabId=subscriptions",
+      "choices": [
+        {
+          "label": "Friend $5",
+          "url": "https://app.lava.top/products/12122ead-c4a2-4372-a156-4c8197499507/9f269d58-7ddd-4e81-9b51-2a9548c39935?currency=USD"
+        },
+        {
+          "label": "Supporter $10",
+          "url": "https://app.lava.top/products/12122ead-c4a2-4372-a156-4c8197499507/2e916256-9b9d-4897-a813-af9f721dd046?currency=USD"
+        },
+        {
+          "label": "Champion $25",
+          "url": "https://app.lava.top/products/12122ead-c4a2-4372-a156-4c8197499507/b117c160-e157-4c6a-94b3-20654acab880?currency=USD"
+        },
+        {
+          "label": "Patron $50",
+          "url": "https://app.lava.top/products/12122ead-c4a2-4372-a156-4c8197499507/bca5ac55-c14c-4c01-8c20-e321d910f8fd?currency=USD"
+        }
+      ],
+      "prompt": "Уровни:"
+    },
+    "dalink": {
+      "label": "Задонатить",
+      "url": "https://dalink.to/nerual_dreming",
+      "choices": []
+    },
+    "boosty": {
+      "label": "Подписаться",
+      "url": "https://boosty.to/neuro_art",
+      "choices": []
+    }
+  },
+  "en": {
+    "lava": {
+      "label": "Donate",
+      "url": "https://app.lava.top/products/b2b5622d-76aa-4f3f-a551-863974877dc5/46fa7e6f-7a34-4c7c-b171-fab47d03eae0?currency=USD",
+      "choices": [
+        {
+          "label": "Dollars",
+          "url": "https://app.lava.top/products/b2b5622d-76aa-4f3f-a551-863974877dc5/46fa7e6f-7a34-4c7c-b171-fab47d03eae0?currency=USD"
+        },
+        {
+          "label": "Euros",
+          "url": "https://app.lava.top/products/b2b5622d-76aa-4f3f-a551-863974877dc5/46fa7e6f-7a34-4c7c-b171-fab47d03eae0?currency=EUR"
+        },
+        {
+          "label": "Rubles",
+          "url": "https://app.lava.top/products/b2b5622d-76aa-4f3f-a551-863974877dc5/46fa7e6f-7a34-4c7c-b171-fab47d03eae0?currency=RUB"
+        }
+      ],
+      "prompt": "Donate in:"
+    },
+    "lavasub": {
+      "label": "Subscribe",
+      "url": "https://app.lava.top/timoncool?tabId=subscriptions",
+      "choices": [
+        {
+          "label": "Friend $5",
+          "url": "https://app.lava.top/products/12122ead-c4a2-4372-a156-4c8197499507/9f269d58-7ddd-4e81-9b51-2a9548c39935?currency=USD"
+        },
+        {
+          "label": "Supporter $10",
+          "url": "https://app.lava.top/products/12122ead-c4a2-4372-a156-4c8197499507/2e916256-9b9d-4897-a813-af9f721dd046?currency=USD"
+        },
+        {
+          "label": "Champion $25",
+          "url": "https://app.lava.top/products/12122ead-c4a2-4372-a156-4c8197499507/b117c160-e157-4c6a-94b3-20654acab880?currency=USD"
+        },
+        {
+          "label": "Patron $50",
+          "url": "https://app.lava.top/products/12122ead-c4a2-4372-a156-4c8197499507/bca5ac55-c14c-4c01-8c20-e321d910f8fd?currency=USD"
+        }
+      ],
+      "prompt": "Tiers:"
+    },
+    "dalink": {
+      "label": "Donate",
+      "url": "https://dalink.to/nerual_dreming",
+      "choices": []
+    },
+    "boosty": {
+      "label": "Subscribe",
+      "url": "https://boosty.to/neuro_art",
+      "choices": []
+    }
+  }
+}

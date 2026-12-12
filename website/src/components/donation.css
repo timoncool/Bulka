@@ -1,0 +1,32 @@
+.bulka-pay {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem;
+  margin: .8rem 0;
+  padding: .9rem;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  border-radius: 14px;
+  font-size: .9rem;
+  scroll-margin-top: 6rem;
+}
+.bulka-pay a, .bulka-pay button {
+  padding: .58rem .85rem;
+  border-radius: 9px;
+  color: inherit;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.bulka-pay a.pay-main {
+  background: linear-gradient(100deg, #d94d04, #ca166c);
+  color: white;
+  border-color: transparent;
+}
+.bulka-pay :is(a,button):is(:hover,:focus-visible) { outline: 2px solid #ff804d; outline-offset: 2px; }
+.bulka-pay code { width: 100%; overflow-wrap: anywhere; user-select: all; white-space: normal; }
+@media (max-width: 520px) {
+  .bulka-pay a.pay-main { width: 100%; text-align: center; }
+}
