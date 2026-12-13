@@ -123,19 +123,22 @@ export default defineConfig({
         // The SSR root is not in the precache. Cache two build-matched shells,
         // not a visitor's HTML, and never intercept other pages or API requests.
         navigateFallback: null,
-        globPatterns: ['offline/index.html', 'en/offline/index.html', 'favicon.ico', 'icons/*.{png,svg}', '_astro/*.{css,js}'],
+        globPatterns: [
+          'offline/index.html', 'en/offline/index.html', 'favicon.ico', 'icons/*.{png,svg}', '_astro/*.{css,js}',
+          'samples/*/strudel.json', 'tidal-drum-machines-alias.json', 'piano.json', 'uzu-drumkit.json', 'uzu-wavetables.json',
+        ],
         globIgnores: ['img/**', '_astro/csound*.js'],
         runtimeCaching: [
-            {
-              urlPattern: ({ request, url, sameOrigin }) => sameOrigin && request.mode === 'navigate' && url.pathname === '/',
-              handler: 'NetworkOnly',
-              options: { precacheFallback: { fallbackURL: '/offline/index.html' } },
-            },
-            {
-              urlPattern: ({ request, url, sameOrigin }) => sameOrigin && request.mode === 'navigate' && /^\/en\/?$/.test(url.pathname),
-              handler: 'NetworkOnly',
-              options: { precacheFallback: { fallbackURL: '/en/offline/index.html' } },
-            },
+          {
+            urlPattern: ({ request, url, sameOrigin }) => sameOrigin && request.mode === 'navigate' && url.pathname === '/',
+            handler: 'NetworkOnly',
+            options: { precacheFallback: { fallbackURL: '/offline/index.html' } },
+          },
+          {
+            urlPattern: ({ request, url, sameOrigin }) => sameOrigin && request.mode === 'navigate' && /^\/en\/?$/.test(url.pathname),
+            handler: 'NetworkOnly',
+            options: { precacheFallback: { fallbackURL: '/en/offline/index.html' } },
+          },
           {
             urlPattern: ({url, sameOrigin}) => sameOrigin && /^\/(samples|fonts)\//.test(url.pathname),
             handler: 'CacheFirst',

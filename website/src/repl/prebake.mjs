@@ -13,6 +13,12 @@ const baseCDN = 'https://strudel.b-cdn.net';
 // These fixed manifests may load before the service worker takes control.
 // Save valid JSON on first use, not the whole audio libraries.
 async function manifest(url) {
+  // The service worker precaches the build's own JSON alongside the editor.
+  if (url.startsWith('/')) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return response.json();
+  }
   let cache;
   try {
     cache = await globalThis.caches?.open('bulka-manifests-v1');
@@ -55,7 +61,7 @@ export async function prebake() {
     // => getting "window is not defined", as soon as "@strudel/soundfonts" is imported statically
     // seems to be a problem with soundfont2
     import('@strudel/soundfonts').then(({ registerSoundfonts }) => registerSoundfonts()),
-    loadPack(`${baseCDN}/piano.json`, `${baseCDN}/piano/`, { prebake: true, pack: 'piano' }),
+    loadPack(`${baseNoTrailing}/piano.json`, `${baseCDN}/piano/`, { prebake: true, pack: 'piano' }),
     // https://github.com/sgossner/VCSL/
     // https://api.github.com/repositories/126427031/contents/
     // LICENSE: CC0 general-purpose
@@ -65,12 +71,12 @@ export async function prebake() {
       tag: 'drum-machines',
       pack: 'tidal-drum-machines',
     }),
-    loadPack(`${baseCDN}/uzu-drumkit.json`, `${baseCDN}/uzu-drumkit/`, {
+    loadPack(`${baseNoTrailing}/uzu-drumkit.json`, `${baseCDN}/uzu-drumkit/`, {
       prebake: true,
       tag: 'drum-machines',
       pack: 'uzu-drumkit',
     }),
-    loadPack(`${baseCDN}/uzu-wavetables.json`, `${baseCDN}/uzu-wavetables/`, {
+    loadPack(`${baseNoTrailing}/uzu-wavetables.json`, `${baseCDN}/uzu-wavetables/`, {
       prebake: true,
       pack: 'uzu-wavetables',
     }),
@@ -131,7 +137,7 @@ export async function prebake() {
   ]);
 
   try {
-    await aliasBank(await manifest(`${baseCDN}/tidal-drum-machines-alias.json`));
+    await aliasBank(await manifest(`${baseNoTrailing}/tidal-drum-machines-alias.json`));
   } catch (error) {
     console.warn('Unavailable drum machine aliases', error);
   }
