@@ -10,6 +10,39 @@ const { BASE_URL } = import.meta.env;
 const baseNoTrailing = BASE_URL.endsWith('/') ? BASE_URL.slice(0, -1) : BASE_URL;
 const baseCDN = 'https://strudel.b-cdn.net';
 
+// These fixed manifests may load before the service worker takes control.
+// Save valid JSON on first use, not the whole audio libraries.
+async function manifest(url) {
+  let cache;
+  try {
+    cache = await globalThis.caches?.open('bulka-manifests-v1');
+  } catch {
+    // Storage can be disabled even when the browser exposes CacheStorage.
+  }
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const data = await response.json();
+    if (!data || typeof data !== 'object') throw new Error('Invalid sample manifest');
+    if (cache) await cache.put(url, new Response(JSON.stringify(data))).catch(() => {});
+    return data;
+  } catch (error) {
+    const saved = await cache?.match(url);
+    if (saved) return saved.json();
+    throw error;
+  }
+}
+
+async function loadPack(url, base, options) {
+  try {
+    const data = await manifest(url);
+    await samples(data, base || data._base || new URL('.', new URL(url, location.href)).href, options);
+  } catch (error) {
+    // One unavailable pack must not disable synths, user samples or other banks.
+    console.warn('Unavailable sample pack:', options.pack, error);
+  }
+}
+
 export async function prebake() {
   // https://archive.org/details/SalamanderGrandPianoV3
   // License: CC-by http://creativecommons.org/licenses/by/3.0/ Author: Alexander Holm
@@ -22,49 +55,49 @@ export async function prebake() {
     // => getting "window is not defined", as soon as "@strudel/soundfonts" is imported statically
     // seems to be a problem with soundfont2
     import('@strudel/soundfonts').then(({ registerSoundfonts }) => registerSoundfonts()),
-    samples(`${baseCDN}/piano.json`, `${baseCDN}/piano/`, { prebake: true, pack: 'piano' }),
+    loadPack(`${baseCDN}/piano.json`, `${baseCDN}/piano/`, { prebake: true, pack: 'piano' }),
     // https://github.com/sgossner/VCSL/
     // https://api.github.com/repositories/126427031/contents/
     // LICENSE: CC0 general-purpose
-    samples(`${baseCDN}/vcsl.json`, `${baseCDN}/VCSL/`, { prebake: true, pack: 'vcsl' }),
-    samples(`${baseCDN}/tidal-drum-machines.json`, `${baseCDN}/tidal-drum-machines/machines/`, {
+    loadPack(`${baseCDN}/vcsl.json`, `${baseCDN}/VCSL/`, { prebake: true, pack: 'vcsl' }),
+    loadPack(`${baseCDN}/tidal-drum-machines.json`, `${baseCDN}/tidal-drum-machines/machines/`, {
       prebake: true,
       tag: 'drum-machines',
       pack: 'tidal-drum-machines',
     }),
-    samples(`${baseCDN}/uzu-drumkit.json`, `${baseCDN}/uzu-drumkit/`, {
+    loadPack(`${baseCDN}/uzu-drumkit.json`, `${baseCDN}/uzu-drumkit/`, {
       prebake: true,
       tag: 'drum-machines',
       pack: 'uzu-drumkit',
     }),
-    samples(`${baseCDN}/uzu-wavetables.json`, `${baseCDN}/uzu-wavetables/`, {
+    loadPack(`${baseCDN}/uzu-wavetables.json`, `${baseCDN}/uzu-wavetables/`, {
       prebake: true,
       pack: 'uzu-wavetables',
     }),
-    samples(`${baseCDN}/mridangam.json`, `${baseCDN}/mrid/`, {
+    loadPack(`${baseCDN}/mridangam.json`, `${baseCDN}/mrid/`, {
       prebake: true,
       tag: 'drum-machines',
       pack: 'mridangam',
     }),
     // Все Dirt-Samples через JSON (200+ банков, 2000+ семплов)
-    samples(`${baseCDN}/Dirt-Samples/strudel.json`, `${baseCDN}/Dirt-Samples/`, {
+    loadPack(`${baseCDN}/Dirt-Samples/strudel.json`, `${baseCDN}/Dirt-Samples/`, {
       prebake: true,
       pack: 'Dirt-Samples',
     }),
     // GitHub паки (НЕ передаём baseUrl - используется _base из JSON для загрузки с GitHub)
-    samples(`${baseNoTrailing}/samples/dough-amen/strudel.json`, '', {
+    loadPack(`${baseNoTrailing}/samples/dough-amen/strudel.json`, '', {
       prebake: true,
       pack: 'dough-amen',
     }),
-    samples(`${baseNoTrailing}/samples/dough-waveforms/strudel.json`, '', {
+    loadPack(`${baseNoTrailing}/samples/dough-waveforms/strudel.json`, '', {
       prebake: true,
       pack: 'dough-waveforms',
     }),
-    samples(`${baseNoTrailing}/samples/samples-flbass/strudel.json`, '', {
+    loadPack(`${baseNoTrailing}/samples/samples-flbass/strudel.json`, '', {
       prebake: true,
       pack: 'samples-flbass',
     }),
-    samples(
+    loadPack(
       `${baseNoTrailing}/samples/sounds-repetition/strudel.json`,
       `${baseNoTrailing}/samples/sounds-repetition/`,
       {
@@ -72,16 +105,16 @@ export async function prebake() {
         pack: 'sounds-repetition',
       },
     ),
-    samples(`${baseNoTrailing}/samples/clean-breaks/strudel.json`, `${baseNoTrailing}/samples/clean-breaks/`, {
+    loadPack(`${baseNoTrailing}/samples/clean-breaks/strudel.json`, `${baseNoTrailing}/samples/clean-breaks/`, {
       prebake: true,
       pack: 'clean-breaks',
     }),
-    samples(`${baseNoTrailing}/samples/felixroos/strudel.json`, `${baseNoTrailing}/samples/felixroos/`, {
+    loadPack(`${baseNoTrailing}/samples/felixroos/strudel.json`, `${baseNoTrailing}/samples/felixroos/`, {
       prebake: true,
       pack: 'felixroos',
     }),
     // Sparkway Drum Kit - UK Garage / Future Garage drum samples
-    samples(
+    loadPack(
       `${baseNoTrailing}/samples/sparkway-drum-kit/strudel.json`,
       `${baseNoTrailing}/samples/sparkway-drum-kit/`,
       {
@@ -91,13 +124,17 @@ export async function prebake() {
       },
     ),
     // E-Pianos - Yamaha CP80, Wurlitzer, Hohner Pianet (CC-BY)
-    samples(`${baseNoTrailing}/samples/e-pianos/strudel.json`, `${baseNoTrailing}/samples/e-pianos/`, {
+    loadPack(`${baseNoTrailing}/samples/e-pianos/strudel.json`, `${baseNoTrailing}/samples/e-pianos/`, {
       prebake: true,
       pack: 'e-pianos',
     }),
   ]);
 
-  aliasBank(`${baseCDN}/tidal-drum-machines-alias.json`);
+  try {
+    await aliasBank(await manifest(`${baseCDN}/tidal-drum-machines-alias.json`));
+  } catch (error) {
+    console.warn('Unavailable drum machine aliases', error);
+  }
 }
 
 const maxPan = noteToMidi('C8');

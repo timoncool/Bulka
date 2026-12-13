@@ -8,6 +8,7 @@ import rehypeUrls from 'rehype-urls';
 import bundleAudioWorkletPlugin from 'vite-plugin-bundle-audioworklet';
 import vercel from '@astrojs/vercel';
 import node from '@astrojs/node';
+import { readFileSync } from 'node:fs';
 import { execSync } from 'child_process';
 
 // DESKTOP=1 собирает автономный Node-сервер (для Electron-десктопа), иначе — Vercel.
@@ -119,9 +120,22 @@ export default defineConfig({
       injectRegister: 'auto',
       workbox: {
         maximumFileSizeToCacheInBytes: 4194304, // 4MB
-        globPatterns: ['favicon.ico', 'icons/*.{png,svg}', '_astro/*.{css,js}'],
+        // The SSR root is not in the precache. Cache two build-matched shells,
+        // not a visitor's HTML, and never intercept other pages or API requests.
+        navigateFallback: null,
+        globPatterns: ['offline/index.html', 'en/offline/index.html', 'favicon.ico', 'icons/*.{png,svg}', '_astro/*.{css,js}'],
         globIgnores: ['img/**', '_astro/csound*.js'],
         runtimeCaching: [
+            {
+              urlPattern: ({ request, url, sameOrigin }) => sameOrigin && request.mode === 'navigate' && url.pathname === '/',
+              handler: 'NetworkOnly',
+              options: { precacheFallback: { fallbackURL: '/offline/index.html' } },
+            },
+            {
+              urlPattern: ({ request, url, sameOrigin }) => sameOrigin && request.mode === 'navigate' && /^\/en\/?$/.test(url.pathname),
+              handler: 'NetworkOnly',
+              options: { precacheFallback: { fallbackURL: '/en/offline/index.html' } },
+            },
           {
             urlPattern: ({url, sameOrigin}) => sameOrigin && /^\/(samples|fonts)\//.test(url.pathname),
             handler: 'CacheFirst',
@@ -130,6 +144,7 @@ export default defineConfig({
           {
             urlPattern: ({ url }) =>
               [
+                /^https:\/\/strudel\.b-cdn\.net\/.*\.(wav|mp3|ogg|flac|m4a)(\?.*)?$/i,
                 /^https:\/\/raw\.githubusercontent\.com\/.*/i,
                 /^https:\/\/freesound\.org\/.*/i,
                 /^https:\/\/cdn\.freesound\.org\/.*/i,
@@ -192,7 +207,19 @@ export default defineConfig({
   site,
   base,
   vite: {
-    plugins: [bundleAudioWorkletPlugin()],
+    plugins: [
+      bundleAudioWorkletPlugin(),
+      {
+        // Header search excludes API references. Keep the full index for server-side chat.
+        name: 'bulka-search-index',
+        enforce: 'pre',
+        load(id, options) {
+          if (options?.ssr || !id.endsWith('/src/data/docs-index.json')) return;
+          const docs = JSON.parse(readFileSync(id, 'utf8'));
+          return JSON.stringify(docs.filter((doc) => doc.category !== 'reference'));
+        },
+      },
+    ],
     define: {
       __APP_VERSION__: JSON.stringify(APP_VERSION),
       __GIT_COMMIT__: JSON.stringify(GIT_COMMIT),
