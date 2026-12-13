@@ -1,4 +1,5 @@
 ---
+import { trackQuery } from '../repl/trackQuery.mjs';
 import HeadCommon from './HeadCommon.astro';
 import { Repl } from '../repl/Repl';
 import { t } from '../i18n/index.mjs';
@@ -9,7 +10,7 @@ import { getMetadata } from '../metadata_parser';
 // Получаем hash из query параметра
 const url = new URL(Astro.request.url);
 const lang = langFromPath(url.pathname);
-const hash = url.searchParams.keys().next().value; // Первый query параметр - это hash
+const hash = trackQuery(url.search);
 
 // Метаданные по умолчанию
 let title = t('repl.pageTitle', undefined, lang);
@@ -20,7 +21,7 @@ let trackGenre = '';
 let hasTrackMeta = false;
 
 // Если есть hash, загружаем код из Supabase и парсим метаданные
-if (hash && hash.length >= 8 && hash.length <= 20) {
+if (hash) {
   try {
     const supabase = createClient(
       import.meta.env.PUBLIC_SUPABASE_URL,
@@ -31,7 +32,8 @@ if (hash && hash.length >= 8 && hash.length <= 20) {
       .from('code_v1')
       .select('code')
       .eq('hash', hash)
-      .single();
+      .abortSignal(AbortSignal.timeout(2000))
+      .maybeSingle();
 
     if (data?.code && !error) {
       const metadata = getMetadata(data.code);
@@ -71,7 +73,8 @@ if (hash && hash.length >= 8 && hash.length <= 20) {
   }
 }
 
-const canonicalUrl = url.origin + url.pathname + (hash ? '?' + hash : '');
+const origin = Astro.site?.origin ?? url.origin;
+const canonicalUrl = origin + url.pathname + (hash ? '?' + hash : '');
 ---
 
 <html lang={lang} class="m-0 dark">
@@ -87,7 +90,7 @@ const canonicalUrl = url.origin + url.pathname + (hash ? '?' + hash : '');
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:site_name" content="Bulka" />
-    <meta property="og:image" content={url.origin + "/og-image.png"} />
+    <meta property="og:image" content={origin + "/og-image.png"} />
     {trackTitle && <meta property="og:audio:title" content={trackTitle} />}
     {trackArtist && <meta property="og:audio:artist" content={trackArtist} />}
 
@@ -96,7 +99,7 @@ const canonicalUrl = url.origin + url.pathname + (hash ? '?' + hash : '');
     <meta name="twitter:url" content={canonicalUrl} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={url.origin + "/og-image.png"} />
+    <meta name="twitter:image" content={origin + "/og-image.png"} />
   </head>
   <body class="h-app-height bg-background m-0">
     <Repl client:only="react" />

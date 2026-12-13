@@ -7,6 +7,7 @@ import './Repl.css';
 import { createClient } from '@supabase/supabase-js';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { $featuredPatterns /* , loadDBPatterns */ } from '@src/user_pattern_utils.mjs';
+import { trackQuery } from './trackQuery.mjs';
 import { nanoid } from 'nanoid';
 import { t } from '../i18n/index.mjs';
 import { href } from '../i18n/lang.mjs';
@@ -44,8 +45,7 @@ export function clearOriginHash() {
 export async function initCode() {
   // load code from url hash (either short hash from database or decode long hash)
   try {
-    const initialUrl = window.location.href;
-    const hash = initialUrl.split('?')[1]?.split('#')?.[0]?.split('&')[0];
+    const hash = trackQuery(window.location.search);
     const codeParam = window.location.href.split('#')[1] || '';
     if (codeParam) {
       // looking like https://strudel.cc/#ImMzIGUzIg%3D%3D (hash length depends on code length)
@@ -61,8 +61,9 @@ export async function initCode() {
         .then(({ data, error }) => {
           if (error) {
             console.warn('failed to load hash', error);
+            return;
           }
-          if (data.length) {
+          if (data?.length) {
             // Сохраняем originHash для возможности перезаписи при шеринге
             originHash = hash;
             return data[0].code;
