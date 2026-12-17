@@ -111,6 +111,18 @@ export default defineConfig({
   // Десктоп: sharp (нативный) не нужен — раздаём картинки как есть, чтобы сервер бандлился автономно.
   ...(isDesktop ? { image: { service: passthroughImageService() } } : {}),
   integrations: [
+    // Build public reading pages once, not in the small web container. Keep
+    // track query metadata, API routes, desktop and offline shells unchanged.
+    process.env.BULKA_WEB_NODE === '1' && {
+      name: 'bulka-static-reading-pages',
+      hooks: {
+        'astro:route:setup': ({ route }) => {
+          const path = route.component.replaceAll('\\', '/');
+          if (/\/pages\/(?:en\/)?(?:(?:blog|whatsnew|feed)\.astro|rss\.xml\.js)$/.test(path) ||
+              /\/pages\/.*\.mdx$/.test(path)) route.prerender = true;
+        },
+      },
+    },
     react(),
     mdx(options),
     tailwind(),
